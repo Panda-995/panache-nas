@@ -1,0 +1,8 @@
+# 构建上下文精简（只排除构建期用不到的大目录，不要排除 assets/vendor/app）
+.git
+.github
+target
+app/build
+app/.dart_tool
+screenshots
+docs

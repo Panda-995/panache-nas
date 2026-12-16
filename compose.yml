@@ -1,0 +1,21 @@
+# Panache 浏览器工作台 · NAS 部署（单服务 + 单数据卷，环境变量全部内联）
+# 镜像：ghcr.io/panda-995/panache-nas:latest（linux/amd64 + linux/arm64）
+# 首次启动前必须改两处：HANDWRITING_ACCESS_TOKEN、HANDWRITING_ALLOWED_ORIGINS
+services:
+  panache:
+    image: ghcr.io/panda-995/panache-nas:latest
+    container_name: panache
+    restart: unless-stopped
+    ports:
+      - "5006:5006"          # 局域网 IP 直连；只走本机反代可改 "127.0.0.1:5006:5006"
+    environment:
+      # 至少 32 字节随机令牌（openssl rand -hex 32）。网页 Basic auth 密码 = 此令牌；API 用 Bearer。
+      HANDWRITING_ACCESS_TOKEN: "请替换为至少32字节的随机令牌"
+      # 实际访问来源（协议+主机+端口），多个用逗号分隔，不能写 *。
+      # 例：局域网 http://192.168.1.10:5006 ；反代 https://write.example.com
+      HANDWRITING_ALLOWED_ORIGINS: "http://192.168.1.10:5006"
+      HANDWRITING_CONCURRENCY: "2"   # 弱 NAS 改 1
+    volumes:
+      - panache-data:/data
+volumes:
+  panache-data:
